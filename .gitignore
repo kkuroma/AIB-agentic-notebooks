@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Claude
+.claude
+
+# Generated artifacts — re-created by run_all.py
+lesson-2/artifacts/
+lesson-3/artifacts/
+
+# LanceDB stores — re-created by s02_corpus.py / summary_and_store
+lesson-2/rag_store/
+lesson-2/rag_store_dspy/
+lesson-2/rag_store_poisoned/
+lesson-3/rag_store/
+
+# Model weights — large binaries, stored out-of-band
+models/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# direnv
+.direnv/

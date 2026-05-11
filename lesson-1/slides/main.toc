@@ -1,0 +1,7 @@
+\beamer@sectionintoc {1}{From LLM to Agent}{3}{0}{1}
+\beamer@sectionintoc {2}{Lineage: CoT $\to $ ReAct}{7}{0}{2}
+\beamer@sectionintoc {3}{The case study: \texttt {gemma-3-1b-it} + Acme Corp}{12}{0}{3}
+\beamer@sectionintoc {4}{Prompt as weights}{17}{0}{4}
+\beamer@sectionintoc {5}{Memory as state}{20}{0}{5}
+\beamer@sectionintoc {6}{Failure modes you should expect}{23}{0}{6}
+\beamer@sectionintoc {7}{Putting it together}{27}{0}{7}

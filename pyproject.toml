@@ -1,0 +1,63 @@
+[project]
+name = "lesson-agentic"
+version = "0.1.0"
+description = "AI Builders Agentic Curriculum — lessons 1–3"
+requires-python = ">=3.13"
+dependencies = [
+  # --- Lesson 1: transformers-based inference ---
+  "torch>=2.4",
+  "transformers>=4.49",
+  "accelerate>=0.30",
+
+  # --- Lesson 2–3: llama-cpp-python OpenAI-compatible server ---
+  "llama-cpp-python[server]>=0.3.2",
+
+  # --- Lesson 2–3: inference client + agent frameworks ---
+  "litellm>=1.52",
+  "dspy-ai>=2.5",
+  "langgraph>=0.2.40",
+  "langchain-openai>=0.2",
+
+  # --- Lesson 2–3: vector store + embeddings ---
+  "lancedb>=0.13",
+  "sentence-transformers>=3.0",
+  "einops>=0.8",
+
+  # --- All lessons: retrieval + PDF ---
+  "rank-bm25>=0.2.2",
+  "pypdf>=5.0",
+  "httpx>=0.27",
+  "trafilatura>=1.6",
+
+  # --- All lessons: plotting + viz ---
+  "matplotlib>=3.8",
+  "networkx>=3.3",
+  "graphviz>=0.20",
+  "pandas>=2.2",
+  "seaborn>=0.13",
+
+  # --- Misc ---
+  "tqdm>=4.66",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+notebook = ["jupyter", "nbclient", "ipykernel"]
+teacher = ["anthropic>=0.40"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu124" }]
+llama-cpp-python = [{ index = "llama-cpp-cu124" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[[tool.uv.index]]
+name = "llama-cpp-cu124"
+url = "https://abetlen.github.io/llama-cpp-python/whl/cu124/"
+explicit = true
+
+[tool.setuptools]
+py-modules = []

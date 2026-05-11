@@ -1,0 +1,26 @@
+\frametitle{One DSPy signature, three Predicts, one Module}
+\begin{lstlisting}[language=Python]
+class Grader(dspy.Signature):
+    """Decide if the evidence answers the question. SUFFICIENT or INSUFFICIENT."""
+    question: str = dspy.InputField()
+    evidence: str = dspy.InputField()
+    verdict:  str = dspy.OutputField()
+
+class CorrectiveRAG(dspy.Module):
+    def __init__(self, store):
+        super().__init__()
+        self.grade   = dspy.Predict(Grader)
+        self.rewrite = dspy.Predict(Rewriter)
+        self.answer  = dspy.Predict(Answerer)
+    def forward(self, question):
+        # ... retrieve -> grade -> (rewrite -> retrieve)* -> answer
+        ...
+
+def closed_metric(example, pred, trace=None) -> bool:
+    return closed_match(pred.answer, example.gold) and pred.cycles <= 2
+
+teleprompter = BootstrapFewShotWithRandomSearch(
+    metric=closed_metric, num_candidate_programs=4, max_bootstrapped_demos=2)
+compiled = teleprompter.compile(CorrectiveRAG(store), trainset=closed_examples)
+compiled.save("artifacts/compiled/search.json")
+\end{lstlisting}

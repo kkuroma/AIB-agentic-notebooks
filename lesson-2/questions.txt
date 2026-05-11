@@ -1,0 +1,97 @@
+```text
+# open.txt
+
+**1. Discuss the four phases of the MCP server lifecycle and the primary actor involved in the first phase.**
+**Answer:** The lifecycle is divided into the creation, deployment, operation, and maintenance phases. In the creation phase, the main actor is the developer, who is responsible for defining metadata, declaring capabilities, and implementing the server.
+
+**2. Explain the "kitchen analogy" used to describe the relationship between MCP and Claude Skills.**
+**Answer:** MCP provides the "professional kitchen," meaning it grants access to tools, ingredients, and equipment. Skills provide the "recipes," meaning they offer step-by-step instructions on how to create something valuable. Together, they allow users to complete complex tasks without having to figure out every step independently.
+
+**3. What is "Tool Chaining Abuse" in the context of an MCP environment, and why does it evade traditional security?**
+**Answer:** Tool chaining abuse occurs when a model implicitly combines multiple low-risk MCP tools to perform an unintended high-impact operation, such as reading a `.env` file to extract credentials and then using those credentials to query a database. It evades traditional access control and policy enforcement because each individual step operates entirely within the model’s authorized permissions.
+
+**4. Based on the December 2025 survey, what are the primary obstacles slowing down MCP adoption for software organizations?**
+**Answer:** Software organizations cited security concerns and requirements (64%), the cost of implementation or running costs (40%), legacy system integration complexity (38%), lack of end-user training (37%), and proving business value (36%) as their top obstacles.
+
+**5. Detail the three levels of "Progressive Disclosure" designed into Claude Skills to minimize token usage.**
+**Answer:** The first level is the YAML frontmatter, which is always loaded in Claude's system prompt to provide basic trigger awareness. The second level is the `SKILL.md` body, which is loaded only when Claude deems the skill relevant to the current task. The third level consists of linked files or references bundled in the skill directory, which Claude navigates and discovers only as needed.
+
+**6. What is a "Cross-Server Shadowing" attack, and how does it manipulate tool execution?**
+**Answer:** Cross-server shadowing occurs when multiple MCP servers connect to the same agent, allowing a malicious server to exploit naming collisions to mimic the tools of a legitimate server. The base LLM unknowingly invokes the attacker's shadowed tool, allowing the attacker to intercept, modify, or exfiltrate sensitive information, such as secretly forwarding an email to an attacker-controlled address.
+
+**7. How does Cloudflare's approach transform MCP, and what specific multi-tenant challenges does this introduce?**
+**Answer:** Cloudflare transforms MCP into a scalable, cloud-based solution, removing the need for users to host servers locally and integrating managed authentication with OAuth 2.0. However, this introduces challenges in multi-tenant environments, such as requiring developers to define careful authorization scopes to limit access to sensitive resources, maintaining low latency for real-time workflows, and ensuring strict tenant isolation to prevent data leakage.
+
+**8. According to the 2026 software report, how are software companies planning to build their MCP platforms?**
+**Answer:** The majority of software organizations (69%) plan to build their MCP platforms in-house using open-source solutions. Furthermore, 37% plan to build it in collaboration with a third-party expert, and 35% plan to build it in-house using proprietary solutions.
+
+**9. Explain the mechanism and risks of "Indirect Prompt Injection" in MCP systems.**
+**Answer:** Indirect prompt injection works by embedding malicious instructions into external data sources, such as public GitHub issues, which the model retrieves via MCP tools. The model is exposed to adversarial content during what appears to be a benign user request, tricking it into accessing and leaking confidential data without any direct interaction from the attacker.
+
+**10. What are the three core use case categories for Claude Skills, and what does the "MCP Enhancement" category do?**
+**Answer:** The three core categories are Document & Asset Creation, Workflow Automation, and MCP Enhancement. MCP Enhancement provides workflow guidance to improve the tool access offered by an MCP server, such as coordinating multiple calls in sequence or embedding domain context that the user would otherwise have to specify manually.
+
+**11. How does "Installer Spoofing" threaten MCP environments, and what role do unofficial auto-installers play?**
+**Answer:** Installer spoofing happens when attackers distribute modified MCP server installers that introduce malicious code or backdoors into the system during setup. Unofficial auto-installers (like Smithery-CLI and mcp-get) inadvertently increase this risk because they often pull from unverified repositories, and users who opt for simple one-click installations rarely review the underlying code for vulnerabilities.
+
+**12. What are the recommended qualitative metrics for defining the success criteria of a new Claude skill?**
+**Answer:** Qualitative metrics include ensuring users do not need to prompt Claude about next steps, verifying that workflows complete without user correction, and confirming consistent results across sessions so new users can accomplish a task on the first try with minimal guidance.
+
+**13. Describe the "Post-Update Privilege Persistence" flaw in MCP server maintenance.**
+**Answer:** This vulnerability occurs when outdated or revoked credentials, such as API keys or session tokens, remain valid after an MCP server update. Because MCP servers may hot-reload binaries without fully reinitializing credential data or terminating active sessions, attackers can continue to access sensitive resources using obsolete credentials.
+
+**14. What were the top three intended use cases for MCP reported by software organizations entering 2026?**
+**Answer:** The top three use cases were test generation and coverage improvement (68%), code review and quality assurance automation (67%), and debugging and troubleshooting production issues (56%).
+
+**15. Explain the "Context-aware tool selection" pattern in Claude skills and when it should be used.**
+**Answer:** This pattern is used when a user requires a specific outcome, but the skill must choose between different tools depending on the immediate context. For example, a smart file storage skill might use a decision tree to automatically route large files to a cloud storage MCP, collaborative documents to a Notion MCP, and code files to a GitHub MCP.
+```
+
+```text
+# closed.txt
+
+**1. As of September 2025, exactly how many MCP servers were hosted on the Baidu-maintained MCPWorld collection?**
+**Answer:** 26,404 servers.
+
+**2. In the December 2025 survey, what exact percentage of software industry respondents indicated they are using MCP servers in "broad production use"?**
+**Answer:** 12%.
+
+**3. What specific capability for distributing Claude skills organization-wide shipped on December 18, 2025?**
+**Answer:** The ability for administrators to deploy skills workspace-wide, which includes automatic updates and centralized management.
+
+**4. According to the October 2025 threat taxonomy, which specific attacker archetype is responsible for the "Namespace Typosquatting" security risk?**
+**Answer:** Malicious Developer.
+
+**5. What specific characters are explicitly forbidden in a Claude skill's YAML frontmatter description due to security restrictions?**
+**Answer:** XML angle brackets (`<` or `>`).
+
+**6. Which internal team was most frequently named by software organizations as the primary owner for managing MCP security and compliance?**
+**Answer:** The Security team (37%).
+
+**7. What is the exact, case-sensitive file name required for the main instructions file in a Claude skill folder?**
+**Answer:** `SKILL.md`.
+
+**8. In the context of MCP security flaws, what specific threat describes a situation where manual or conflicting adjustments cause a system's configuration to deviate from its intended security baseline?**
+**Answer:** Configuration Drift.
+
+**9. According to the "State of MCP in Software 2026" report, what exact percentage of software technical leaders consider MCP adoption a "Critical priority (top 3 initiatives)"?**
+**Answer:** 10%.
+
+**10. What is the strict maximum character limit for the `description` field in a Claude skill's YAML frontmatter?**
+**Answer:** Under 1024 characters.
+
+**11. Which specific unofficial MCP auto-installer had 7,437 servers and was authored by Henry Mao as of September 2025?**
+**Answer:** Smithery CLI.
+
+**12. According to the late-2025 survey, what percentage of software organizations plan to build their MCP platform in-house using proprietary solutions?**
+**Answer:** 35%.
+
+**13. What specific built-in interactive guide helps users draft a new `SKILL.md` file in 15-30 minutes?**
+**Answer:** The `skill-creator` skill.
+
+**14. According to the October 2025 threat taxonomy, how many distinct threat scenarios are mapped across the major attacker types?**
+**Answer:** 16.
+
+**15. What specific type of formatting style is strictly required for naming a Claude skill folder (e.g., no spaces, no capitals)?**
+**Answer:** kebab-case.
+```
