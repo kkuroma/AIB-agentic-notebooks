@@ -1,10 +1,5 @@
 # AI Builders — Agentic Curriculum
 
-A 3-week extension to the AI Builders program. Students build an agent from scratch
-across three lessons: ReAct loop (lesson-1) → RAG memory (lesson-2) → programmatic
-tool calling (lesson-3). Each lesson runs locally against a quantized Gemma model;
-no API keys, no cloud inference.
-
 ## Prerequisites
 
 You need three things: **Nix**, a **Hugging Face account with access to Gemma**, and
