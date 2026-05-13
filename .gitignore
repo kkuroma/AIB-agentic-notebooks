@@ -5,7 +5,6 @@ build/
 dist/
 wheels/
 *.egg-info
-CLAUDE.md
 
 # Virtual environments
 .venv
@@ -17,22 +16,23 @@ CLAUDE.md
 lesson-2/artifacts/
 lesson-3/artifacts/
 
-# LanceDB stores — re-created by s02_corpus.py / summary_and_store
+# LanceDB stores — re-created by s02_corpus.py
 lesson-2/rag_store/
 lesson-2/rag_store_dspy/
 lesson-2/rag_store_poisoned/
 lesson-3/rag_store/
 
-# Model weights — large binaries, stored out-of-band
+# model weights - too big to ship
 models/
 
-# Jupyter checkpoints
+# jupyter checkpoints
 .ipynb_checkpoints/
 
 # direnv
 .direnv/
 
-# Authoring scratch docs (planning / analysis, kept local)
+# scarch md files
+CLAUDE.md
 notebook.md
 REPORT.md
 
