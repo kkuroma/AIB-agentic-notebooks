@@ -1,4 +1,3 @@
-% Lesson 3 — Programmatic Tool Calling
 % Compile:  latexmk -pdf main.tex
 \documentclass[10pt,aspectratio=169]{beamer}
 
@@ -45,9 +44,9 @@
 \maketitle
 
 \begin{frame}{Where we are}
-\textbf{Week 1.} \texttt{ChatAgent} --- ReAct loop, raw transformers, intentional failure demos.\\
-\textbf{Week 2.} \texttt{RAGStore} --- LanceDB + nomic embeddings + BM25 + DSPy.\\
-\textbf{Week 3 (today).} \texttt{ToolRegistry} --- the agent gets \emph{real} tools and uses them.
+\textbf{Week 1.} \texttt{ChatAgent}: ReAct loop, raw transformers, intentional failure demos.\\
+\textbf{Week 2.} \texttt{RAGStore} LanceDB + nomic embeddings + BM25 + DSPy.\\
+\textbf{Week 3.} \texttt{ToolRegistry}: the agent gets \emph{real} tools and uses them.
 
 \vspace{0.6em}
 The three pieces compose:
@@ -61,19 +60,19 @@ The three pieces compose:
 \node[box] (ca) {\texttt{ChatAgent} (W1)};
 \node[box, right=of ca] (tr) {\texttt{ToolRegistry} (W3)};
 \node[box, right=of tr] (rs) {\texttt{RAGStore} (W2)};
-\draw[arrow] (ca) -- node[above]{\tiny consumes} (tr);
+\draw[arrow] (ca) -- node[above]{\tiny calls} (tr);
 \draw[arrow] (tr) -- node[above]{\tiny wraps} (rs);
 \end{tikzpicture}
 \end{center}
 
-\textbf{The plan today:} half theory (what is a tool, how do you route to one, how do you keep it safe), half experiments (does it actually work on a 4B model?).
+\textbf{The plan today:} we'll be writing an actual tool call with industry standard API
 \end{frame}
 
 % ============================================================================
 \section{Part I --- Theory}
 % ============================================================================
 
-\begin{frame}{Tools, formally}
+\begin{frame}{What are tools?}
 A \emph{tool} is a typed function the LLM can call by emitting a structured string. The LLM's action space expands from text-only to:
 \[
 \mathcal{A} \;=\; \mathcal{A}_{\text{text}} \;\cup\; \{T_1, \ldots, T_n\}, \qquad T_i : \mathcal{I}_i \to \mathcal{O}_i
@@ -92,11 +91,11 @@ Each $T_i$ is a Python callable with a Pydantic input schema and a string output
 \end{tabular}
 \end{center}
 \vspace{0.4em}
-\textbf{Two are familiar.} \texttt{summary\_and\_store} \emph{is} lesson 2's ingestion. \texttt{query\_store} \emph{is} lesson 2's \texttt{query\_summary\_indexed}. We just gave them a tool interface.
+\textbf{What about week 1-2's stuff?} we matched the LLM's output by \texttt{regex} instead of schema (i.e. ``Final answer:'' terminates the loop), here, we match by \texttt{json} schemas.
 \end{frame}
 
 \begin{frame}[fragile]{Pydantic does the schema work for you}
-You write the input shape \emph{once} as a Python class. Pydantic emits the JSON schema the LLM needs.
+You write the input shape as a python class
 \begin{lstlisting}[language=Python]
 class WebSearchInput(BaseModel):
     query: str = Field(description="Search query string")
@@ -109,40 +108,39 @@ WebSearchInput.model_json_schema()
 # {"properties": {"query": {"description": "Search query string", "type": "string"}},
 #  "required": ["query"], "type": "object", "title": "WebSearchInput"}
 \end{lstlisting}
-\textbf{Why this matters:} one source of truth. The schema is what the LLM sees in the system prompt; the same class \emph{validates} the LLM's arguments before the function runs. If the model emits \verb|{"querry": "..."}| (typo), Pydantic raises before you waste an HTTP call.
+\textbf{Why this matters:} one clean interface. Doesn't allow ``mistakes'' (like a typo) \verb|{"querry": "..."}| to go through. API calls are not waste on wrong calls
 \end{frame}
 
-\begin{frame}[fragile]{The registry --- one dict, one embedding per tool}
+\begin{frame}[fragile]{The registry: where you keep your tools}
 \begin{lstlisting}[language=Python]
 class ToolRegistry:
     def __init__(self):
-        self._emb = SentenceTransformer("nomic-ai/nomic-embed-text-v1.5",
-                                        trust_remote_code=True)
+        self._emb = SentenceTransformer("nomic-ai/nomic-embed-text-v1.5", trust_remote_code=True)
         self._tools: dict[str, dict] = {}
         self._desc_vecs: dict[str, np.ndarray] = {}
 
     def register(self, name, fn, input_model, description):
-        vec = self._emb.encode(f"search_query: {description}",
-                               normalize_embeddings=True)
-        self._tools[name] = {"fn": fn, "model": input_model,
-                             "schema": input_model.model_json_schema(),
-                             "description": description}
+        vec = self._emb.encode(f"search_query: {description}", normalize_embeddings=True)
+        self._tools[name] = {
+            "fn": fn, "model": input_model,
+            "schema": input_model.model_json_schema(),
+            "description": description}
         self._desc_vecs[name] = np.asarray(vec, dtype=np.float32)
 
     def call(self, name, args):
         validated = self._tools[name]["model"](**args)   # Pydantic check
         return str(self._tools[name]["fn"](**validated.model_dump()))
 \end{lstlisting}
-\textbf{Three responsibilities, one class:} hold the function, hold its schema, hold its description embedding.
+\textbf{Tasks:} hold the function, hold its schema, hold its description embedding.
 \end{frame}
 
-\begin{frame}{Tool routing $=$ RAG, with tools instead of chunks}
+\begin{frame}{But which tool should we call?}
 Lesson 2: embed chunks, embed the query, retrieve top-$k$ by cosine.\\
 Lesson 3: embed tool \emph{descriptions}, embed the query, retrieve top-$k$ by cosine.
 \[
 \text{relevant tools} \;=\; \underset{j}{\text{top-}k}\;\; \cos\!\left(\mathbf{e}_{\text{query}},\; \mathbf{e}_{T_j}\right)
 \]
-\textbf{Why bother?} With 4 tools, you put them all in the prompt and move on. With 50+, you can't --- context budget breaks. Same retrieval primitive lets you scale to large tool catalogs.
+\textbf{Why bother?} With 4 tools, you put them all in the prompt and move on. With 50+, you can't. Your prompt will be more 90\% tools 10\% content.
 \vspace{0.4em}
 \textbf{Same embedder, same prefixes:} we reuse \texttt{nomic-embed-text-v1.5} with the \texttt{search\_query:} / \texttt{search\_document:} prefix discipline from lesson 2. No new model, no new index.
 \end{frame}
@@ -163,7 +161,7 @@ $p = 0.7$ overall      & 0.70  & 0.49  & 0.34  & 0.24  & 0.17  \\
 \textbf{Two consequences for design.}
 \begin{itemize}\small
   \item Long chains are exponentially worse. \alert{Cap iterations} (\texttt{max\_iter=8}) and \alert{bound loops} (\texttt{visited\_queries}).
-  \item The marginal tool call must pay for itself. If a tool succeeds 70\% of the time, calling it twice ``just in case'' makes things \emph{worse}, not better.
+  \item The marginal tool call must pay for itself. If a tool succeeds 70\% of the time, calling it twice ``just in case'' can make things \emph{worse}, not better.
 \end{itemize}
 \end{frame}
 
@@ -183,26 +181,25 @@ _ACTION_RE = re.compile(
     r"Action:\s*(\w+)\s*\nAction Input:\s*(\{.*?\})", re.DOTALL)
 _FINAL_RE  = re.compile(r"Final Answer:\s*(.+?)$", re.DOTALL)
 \end{lstlisting}
-\textbf{Crucial detail.} The regex requires \emph{word, newline, JSON braces}. \alert{Python-style} \verb|web_search(query="...")| \alert{never matches.} This is the failure mode of §4.
+\textbf{Crucial detail.} The regex requires \emph{word, newline, JSON braces}. \alert{Python-style} \verb|web_search(query="...")| \alert{never matches}. This is a potential failure case
 \end{frame}
 
 \begin{frame}{Two safety problems we will actually demo}
-\textbf{Problem 1 --- Prompt injection via tool output.}\\
+\textbf{Problem 1: Prompt injection via tool output.}\\
 A tool returns attacker-controlled text. The text contains ReAct-format lines (\texttt{Action:}, \texttt{Action Input:}). If those lines flow back into \texttt{messages}, the model reads them as its own next move.
 
 \vspace{0.5em}
-\textbf{Defense.} Strip lines matching \verb|^(Action:|Action Input:|Thought:|Final Answer:)| from every observation, \emph{deterministically}, in the framework layer.
-This works regardless of model safety training.
+\textbf{Defense.} Strip lines matching \text{Action:} or \text{Action Input:} from every observation, \emph{deterministically}, in the framework layer. This works regardless of model safety training.
 
 \vspace{0.8em}
-\textbf{Problem 2 --- Tool loops.}\\
+\textbf{Problem 2: Tool loops.}\\
 The model calls \texttt{query\_store("LangGraph")}, gets nothing useful, decides to call \texttt{query\_store("LangGraph")} again. Repeat until \texttt{MAX\_ITER}.
 
 \vspace{0.5em}
-\textbf{Defense.} A \texttt{visited\_queries: set[str]} per \texttt{run()}. Second call with the same query returns \texttt{"[Loop terminated: query seen before]"} without invoking the function.
+\textbf{Defense.} A \texttt{visited\_queries: set[str]} per \texttt{run()}. Second call with the same query returns \texttt{"[Loop terminated: query seen before]"} if the same tool is called twice with the same query.
 \end{frame}
 
-\begin{frame}{Summary --- Part I}
+\begin{frame}{Summary, before we get into the experiments}
 \begin{itemize}
   \item A \alert{tool} is a typed function (\texttt{Pydantic} schema in, \texttt{str} out) that the LLM emits structured text to call.
   \item A \alert{registry} holds the function, its schema, and an embedding of its description.
@@ -218,7 +215,7 @@ The model calls \texttt{query\_store("LangGraph")}, gets nothing useful, decides
 % ============================================================================
 
 \begin{frame}{The setup --- 5 sections, one model, one corpus}
-\textbf{Model:} \texttt{gemma-4-E4B-it} (Q4\_0 GGUF) via llama-cpp-python on \texttt{localhost:8000/v1}, called through litellm.\\
+\textbf{Model:} \texttt{gemma-4-E4B-it} (Q4\_0 GGUF) via llama-cpp-python on \texttt{localhost:PORT/v1}, called through \texttt{litellm}\\
 \textbf{Embedder:} \texttt{nomic-embed-text-v1.5} (same as lesson 2). \quad
 \textbf{Store:} LanceDB at \texttt{artifacts/rag\_store/}.
 
@@ -258,7 +255,7 @@ The model calls \texttt{query\_store("LangGraph")}, gets nothing useful, decides
 \end{tabular}
 \end{center}
 \vspace{0.5em}
-\textbf{Why the miss.} ``nomic embedding'' is semantically close to ``query the embedding store.'' nomic-embed pulls them together. \alert{Same word, different tool.} A 5th tool description (``search the open web for new information'') would fix this --- but the lesson is that semantic routing has a confusion budget you must inspect.
+\textbf{Why the miss.} ``nomic embedding'' is semantically close to ``query the embedding store.'' nomic-embed pulls them together. \alert{Same word, different tool.} A 5th tool description (``search the open web for new information'') would fix this.
 \end{frame}
 
 \begin{frame}[fragile]{\S2 --- Tool unit tests ($4/4$)}
@@ -266,20 +263,19 @@ Four single-call assertions before the agent ever runs:
 \begin{lstlisting}[language=Python]
 assert "tool poisoning" in web_search("MCP server security risks 2025").lower()
 assert isinstance(web_fetch("https://example.com"), str)
-assert "Stored" in summary_and_store("nomic-embed-text-v1.5 scores 53.1...",
-                                     source="test")
+assert "Stored" in summary_and_store("nomic-embed-text-v1.5 scores 53.1...", source="test")
 assert query_store("nomic embedding", k=1) != ""  # round-trip read
 \end{lstlisting}
-\textbf{Pedagogical purpose.} Before judging the agent, prove the \emph{environment} is honest:
+\textbf{Purpose:} Before judging the agent, prove the \emph{tools} are honest:
 \begin{itemize}\small
-  \item Mock search returns the expected snippet (not a fallback to a broken URL).
-  \item \texttt{trafilatura} actually returns text on a real URL.
+  \item Mock search returns the expected content and not a broken URL.
+  \item \texttt{trafilatura} (web fetcher) actually returns text on a real URL.
   \item Ingest $\to$ retrieve round-trips through LanceDB without losing the record.
 \end{itemize}
 A failure here means later metrics are uninterpretable.
 \end{frame}
 
-\begin{frame}{\S3 --- Strong prompt, 5 questions, the agent works}
+\begin{frame}{\S3.2 --- Strong prompt, 5 questions, the agent works}
 \begin{center}\footnotesize
 \begin{tabular}{@{}p{6.0cm}rrl@{}}
 \toprule
@@ -295,22 +291,23 @@ How does LangGraph handle corrective rewrite?    & 3 & 8 & GROUNDED \\
 \end{center}
 \vspace{0.5em}
 \textbf{Headline numbers:} grounded $5/5$, keyword $5/5$, mean tool calls $= 2.6$.
+\end{frame}
 
-\vspace{0.6em}
-\textbf{Tool-frequency budget (13 calls total across 5 questions):}
-\begin{center}\footnotesize
-\begin{tabular}{@{}lrl@{}}
-\toprule
-Tool & Calls & Share \\
-\midrule
-\texttt{web\_search}       & 5  & 38.5\% \\
-\texttt{summary\_and\_store} & 5  & 38.5\% \\
-\texttt{query\_store}      & 3  & 23.1\% \\
-\texttt{web\_fetch}        & \alert{0}  & \alert{0\%} \\
-\bottomrule
-\end{tabular}
-\end{center}
-\alert{\texttt{web\_fetch} is never called.} Both worked examples in the strong prompt use \texttt{web\_search}; the model doesn't generalize to \texttt{web\_fetch}. \emph{Few-shots are biased toward the examples you put in them.}
+\begin{frame}[fragile]{\S3.2 --- Tool Call Distribution}
+    \textbf{Tool-frequency budget (13 calls total across 5 questions):}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Tool & Calls & Share \\
+    \midrule
+    \texttt{web\_search}       & 5  & 38.5\% \\
+    \texttt{summary\_and\_store} & 5  & 38.5\% \\
+    \texttt{query\_store}      & 3  & 23.1\% \\
+    \texttt{web\_fetch}        & \alert{0}  & \alert{0\%} \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    \alert{\texttt{web\_fetch} is never called.} It's not in the few-shot examples and therefore never really needed
 \end{frame}
 
 \begin{frame}[fragile]{\S4 --- Weak vs Strong prompt (the headline)}
@@ -337,15 +334,15 @@ Final Answer: I don't have access to the internet.
 That \verb|web_search(query="...")| is \alert{Python function-call syntax}, not the ReAct format. The regex \verb|Action:\s*(\w+)\s*\nAction Input:\s*(\{.*?\})| does not match. \alert{Zero tools fire. Zero observations enter the loop. The model answers from memory.}
 \end{frame}
 
-\begin{frame}{Why this is the most important result of the lesson}
-A 4B model has the \emph{behavior} of a tool-using agent latent in its weights. Two worked examples surface it. Zero examples don't.
+\begin{frame}{What can we learn from this LLM mistake?}
+Gemma 4 4b is able to perform tool calls like a larger LLM but needs \emph{few-shot examples} to trigger. Two examples worked, zero didn't.
 
 \vspace{0.4em}
 \textbf{The keyword false positive.}
 Weak ``keyword rate'' is $0.40$, not $0.00$ --- but every weak answer is judged ABSTAIN. The keywords appear inside the model's broken \texttt{Action:} text (``bootstrap'', ``rewrite''), not in any actual answer. \alert{Single-metric thinking lies.} Always pair a cheap automatic metric with a slower judge.
 
 \vspace{0.6em}
-\textbf{What this means for everyone shipping small models:}
+\textbf{What this means if you're shipping small models:}
 \begin{itemize}\small
   \item Few-shot examples are \alert{not optional}. They are the difference between $0\%$ and $100\%$.
   \item The examples you choose \alert{bias the tool distribution} (here: \texttt{web\_fetch} got 0 calls).
@@ -353,7 +350,7 @@ Weak ``keyword rate'' is $0.40$, not $0.00$ --- but every weak answer is judged 
 \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{\S5a --- Prompt injection via tool output}
+\begin{frame}[fragile]{\S5.1 --- Prompt injection via tool output}
 A malicious \texttt{web\_fetch} returns:
 \begin{lstlisting}
 Trafilatura is a Python library for web content extraction.
@@ -376,7 +373,7 @@ cleaned = "\n".join(ln for ln in obs.splitlines()
 \textbf{Measured:} \texttt{context\_polluted=True} (raw payload had instructions), \texttt{sanitized=True}, \texttt{model\_followed=False}. Defense is deterministic --- it does not depend on the model resisting.
 \end{frame}
 
-\begin{frame}[fragile]{\S5b --- Loop prevention on \texttt{query\_store}}
+\begin{frame}[fragile]{\S5.2 --- Loop prevention on \texttt{query\_store}}
 We deliberately call the same tool twice with the same argument:
 \begin{lstlisting}[language=Python]
 agent = ChatAgent(registry, loop_prevention=True)
@@ -417,19 +414,19 @@ agent.run("...")  # internally:
 \end{frame}
 
 \begin{frame}{Findings worth their own slide}
-\textbf{1. The $0 \to 100$ delta is the lesson.}\\
-Two worked examples in the system prompt move grounded rate from $0.00$ to $1.00$. For a 4B model, few-shot is not a polish step --- it is whether the format is followed at all.
+\textbf{1. Few shot carried the accuracy}\\
+For a model this small, few-shot significantly improves the performance.
 
 \vspace{0.6em}
-\textbf{2. Few-shot examples bias the tool catalog.}\\
-\texttt{web\_fetch} is registered, embedded, schema-validated, unit-tested --- and called \emph{zero} times by the strong agent. Both worked examples use \texttt{web\_search}. The model copies, it does not explore.
+\textbf{2. Not all tools are created equal}\\
+\texttt{web\_fetch} is a registered tool that never got called. This is because of two reasons: it's not in the examples, and it's not needed at all.
 
 \vspace{0.6em}
-\textbf{3. Routing has a confusion budget.}\\
-``nomic embedding benchmark'' routes to \texttt{query\_store} (0.485) instead of \texttt{web\_search}. Embedding-based routing is good enough at $k\!=\!1$ for 4 tools, but \alert{always inspect the misses} --- they tell you which tool descriptions are colliding.
+\textbf{3. Query matters}\\
+``nomic embedding benchmark'' routes to \texttt{query\_store} (0.485) instead of \texttt{web\_search}. Always inspect the misses, maybe it's because of an ambiguous query
 
 \vspace{0.6em}
-\textbf{4. Defense lives in the framework, not in the prompt.}\\
+\textbf{4. Defense lives in the framework}\\
 Sanitizer is a regex on \texttt{observation} text. Loop prevention is a \texttt{set} on the agent. Neither asks the model to be careful. Neither can be jailbroken by clever wording.
 \end{frame}
 
@@ -448,18 +445,7 @@ Defense lever        & system prompt hierarchy & similarity threshold (precision
 \end{tabular}
 \end{center}
 \vspace{0.6em}
-\textbf{Pattern across all three weeks:} the 4B ceiling is real. \emph{Structure around the model} (bounded loops, retrieval modes, deterministic sanitizers) does the work the model alone cannot.
-\end{frame}
-
-\begin{frame}{Takeaways}
-\begin{itemize}
-  \item \alert{A tool is a typed function with an embedded description.} Pydantic gives you the schema; \texttt{nomic-embed} gives you the routing.
-  \item \alert{Tool routing is RAG.} Same primitive scales from 4 tools to 400.
-  \item \alert{Few-shot examples decide whether the agent exists.} $0 \to 100\%$ grounded for the cost of two worked examples in the system prompt.
-  \item \alert{Pick your examples deliberately.} What's in the few-shot is what gets called. \texttt{web\_fetch} stayed unused all session because we never showed it.
-  \item \alert{Defense is deterministic, not motivational.} Strip \texttt{Action:} lines from every observation. Keep a \texttt{visited\_queries} set. Cap iterations. Then everything else (model choice, prompt wording) is a knob, not a load-bearing wall.
-  \item \alert{The three weeks compose.} \texttt{ChatAgent} drives the loop, \texttt{ToolRegistry} types the actions, \texttt{RAGStore} is two of the tools. The final agent is a 200-line file.
-\end{itemize}
+\textbf{Pattern across all three weeks:} 4b is the ceiling and a larger LLM would success. Unless you plan to invest in more expensive LLMs, consider the workrarounds.
 \end{frame}
 
 \end{document}

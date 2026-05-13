@@ -5,6 +5,7 @@ build/
 dist/
 wheels/
 *.egg-info
+CLAUDE.md
 
 # Virtual environments
 .venv
@@ -30,3 +31,21 @@ models/
 
 # direnv
 .direnv/
+
+# Authoring scratch docs (planning / analysis, kept local)
+notebook.md
+REPORT.md
+
+# LaTeX build artifacts (keep main.tex / part1.tex / slides/figures/*)
+lesson-*/slides/*.aux
+lesson-*/slides/*.fdb_latexmk
+lesson-*/slides/*.fls
+lesson-*/slides/*.log
+lesson-*/slides/*.nav
+lesson-*/slides/*.out
+lesson-*/slides/*.pdf
+lesson-*/slides/*.snm
+lesson-*/slides/*.synctex.gz
+lesson-*/slides/*.toc
+lesson-*/slides/*.vrb
+lesson-*/slides/slides.md

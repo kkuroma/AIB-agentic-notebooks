@@ -1,8 +1,0 @@
-# Superseded by the root pyproject.toml (one unified uv env for all lessons).
-# This file is kept as a marker only — do not add dependencies here.
-# Run all scripts from the repo root: uv run python lesson-3/scripts/...
-[project]
-name = "lesson-3"
-version = "0.1.0"
-requires-python = ">=3.13"
-dependencies = []

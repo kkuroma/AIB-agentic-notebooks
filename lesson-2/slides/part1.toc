@@ -1,5 +1,0 @@
-\beamer@sectionintoc {1}{LLM Deployment}{2}{0}{1}
-\beamer@sectionintoc {2}{LangGraph}{5}{0}{2}
-\beamer@sectionintoc {3}{RAG in detail}{10}{0}{3}
-\beamer@sectionintoc {4}{APE --- Automated Prompt Engineering}{16}{0}{4}
-\beamer@sectionintoc {5}{What we measured}{22}{0}{5}

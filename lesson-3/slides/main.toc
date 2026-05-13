@@ -1,2 +1,0 @@
-\beamer@sectionintoc {1}{Part I --- Theory}{3}{0}{1}
-\beamer@sectionintoc {2}{Part II --- Experiments}{12}{0}{2}
