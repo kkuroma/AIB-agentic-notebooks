@@ -43,7 +43,6 @@ lesson-*/slides/*.fls
 lesson-*/slides/*.log
 lesson-*/slides/*.nav
 lesson-*/slides/*.out
-lesson-*/slides/*.pdf
 lesson-*/slides/*.snm
 lesson-*/slides/*.synctex.gz
 lesson-*/slides/*.toc
