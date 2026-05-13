@@ -1,7 +1,7 @@
-PWD /home/kuroma/Documents/notes/ai-builders/lesson-2/slides
+PWD /home/kuroma/Documents/projects/AIB/lesson-agentic/lesson-2/slides
 INPUT /nix/store/vvq0hlnl8bl48sn0860cm0lx64ph6js1-texlive-2025-r78234-final-env/share/texmf-var/web2c/texmf.cnf
 INPUT /nix/store/vvq0hlnl8bl48sn0860cm0lx64ph6js1-texlive-2025-r78234-final-env/share/texmf-var/web2c/pdftex/pdflatex.fmt
-INPUT /home/kuroma/Documents/notes/ai-builders/lesson-2/slides/part1.tex
+INPUT /home/kuroma/Documents/projects/AIB/lesson-agentic/lesson-2/slides/part1.tex
 OUTPUT part1.log
 INPUT /nix/store/56vq9r21wl8m731rsri7nh3l4ipih7jj-texlive-2025-r78234-final-env-texmfdist/tex/latex/beamer/beamer.cls
 INPUT /nix/store/56vq9r21wl8m731rsri7nh3l4ipih7jj-texlive-2025-r78234-final-env-texmfdist/tex/latex/beamer/beamer.cls

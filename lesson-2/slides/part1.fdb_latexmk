@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1778065065.95315 "/home/kuroma/Documents/notes/ai-builders/lesson-2/slides/part1.tex" "part1.pdf" "part1" 1778065066.8753 0
-  "/home/kuroma/Documents/notes/ai-builders/lesson-2/slides/part1.tex" 1778065065.80996 20271 1a5b112c85cea77b536b4af7f63a9eea ""
+["pdflatex"] 1778604124.74701 "/home/kuroma/Documents/projects/AIB/lesson-agentic/lesson-2/slides/part1.tex" "part1.pdf" "part1" 1778604125.77153 0
+  "/home/kuroma/Documents/projects/AIB/lesson-agentic/lesson-2/slides/part1.tex" 1778491438.59941 20271 1a5b112c85cea77b536b4af7f63a9eea ""
   "/nix/store/56vq9r21wl8m731rsri7nh3l4ipih7jj-texlive-2025-r78234-final-env-texmfdist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1 2971 def0b6c1f0b107b3b936def894055589 ""
   "/nix/store/56vq9r21wl8m731rsri7nh3l4ipih7jj-texlive-2025-r78234-final-env-texmfdist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/nix/store/56vq9r21wl8m731rsri7nh3l4ipih7jj-texlive-2025-r78234-final-env-texmfdist/fonts/map/fontname/texfonts.map" 1 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -282,11 +282,11 @@
   "/nix/store/vvq0hlnl8bl48sn0860cm0lx64ph6js1-texlive-2025-r78234-final-env/share/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1 5541489 b72f0721958f2aea83cc499e2b65d243 ""
   "/nix/store/vvq0hlnl8bl48sn0860cm0lx64ph6js1-texlive-2025-r78234-final-env/share/texmf-var/web2c/pdftex/pdflatex.fmt" 1 3637270 2f5a0a831f2ff9f2929d06d36e122866 ""
   "/nix/store/vvq0hlnl8bl48sn0860cm0lx64ph6js1-texlive-2025-r78234-final-env/share/texmf-var/web2c/texmf.cnf" 1 44263 a01bf8b56a5469cc2a03be3a7b00fcaa ""
-  "part1.aux" 1778065066.79266 5249 20493eb42cf2a6fe2a4c02955ebf9611 "pdflatex"
-  "part1.nav" 1778065066.79335 3429 a323bf1a0a5d872e2919f56b27811db5 "pdflatex"
-  "part1.out" 1778065066.79293 675 270f593e8dedd273c79bd3e247470652 "pdflatex"
-  "part1.tex" 1778065065.80996 20271 1a5b112c85cea77b536b4af7f63a9eea ""
-  "part1.vrb" 1778065066.7021 1066 9ac54b6472e6f0e098c6765dc5ef8c0d "pdflatex"
+  "part1.aux" 1778604125.67862 5249 20493eb42cf2a6fe2a4c02955ebf9611 "pdflatex"
+  "part1.nav" 1778604125.67934 3429 a323bf1a0a5d872e2919f56b27811db5 "pdflatex"
+  "part1.out" 1778604125.67891 675 270f593e8dedd273c79bd3e247470652 "pdflatex"
+  "part1.tex" 1778491438.59941 20271 1a5b112c85cea77b536b4af7f63a9eea ""
+  "part1.vrb" 1778604125.58311 1066 9ac54b6472e6f0e098c6765dc5ef8c0d "pdflatex"
   (generated)
   "part1.aux"
   "part1.log"
